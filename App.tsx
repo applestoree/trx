@@ -2,8 +2,10 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import './styles.css'
 
-const API_BASE = 'https://jhpbtooefyzdndstlzva.supabase.co/functions/v1'
-const PRODUCTS_ENDPOINT = `${API_BASE}/get-trx-products`
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || ''
+const SUPABASE_PUBLISHABLE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || ''
+const API_BASE = SUPABASE_URL ? `${SUPABASE_URL.replace(/\\/$/, '')}/functions/v1` : ''
+const PRODUCTS_ENDPOINT = API_BASE ? `${API_BASE}/get-trx-products` : ''
 const CART_KEY = 'apple-store-malaysia-cart'
 const USER_KEY = 'apple-store-malaysia-user'
 
@@ -95,9 +97,14 @@ function apiUrl(itemGroupId, id) {
 }
 
 async function requestProducts(itemGroupId, id, signal) {
+  if (!PRODUCTS_ENDPOINT) throw new Error('Supabase is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY.')
   const response = await fetch(apiUrl(itemGroupId, id), {
     method: 'GET',
-    headers: { Accept: 'application/json' },
+    headers: {
+      Accept: 'application/json',
+      apikey: SUPABASE_PUBLISHABLE_KEY,
+      Authorization: `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+    },
     signal,
   })
   const payload = await response.json().catch(() => null)
